@@ -1,0 +1,207 @@
+# 检验危急值流转时间轴追踪器 - 示例配置
+# 复制此文件为 config.yaml 或 config/default.yaml 并根据实际情况修改
+
+# 应用信息
+appName: critical-value-tracker
+version: 1.0.0
+
+# 解析器配置
+parser:
+  # 默认解析器类型: csv | json | db
+  # 根据您的 LIS 系统导出格式选择
+  defaultType: csv
+
+  # CSV 解析器配置
+  csv:
+    # CSV 分隔符，常见值: , ; \t
+    delimiter: ","
+    # 是否有表头行
+    hasHeader: true
+    # 文件编码
+    encoding: utf-8
+    # 日期格式，支持常见格式
+    dateFormat: "YYYY-MM-DD HH:mm:ss"
+
+    # 字段映射：将您的 CSV 列名映射到系统字段
+    # 左侧为系统字段名，右侧为您的 CSV 列名
+    # 请根据您的 LIS 系统实际导出格式修改
+    fieldMapping:
+      id: id                          # 危急值记录ID
+      patientId: patient_id           # 患者ID/住院号
+      patientName: patient_name       # 患者姓名
+      testCode: test_code             # 检验项目代码
+      testName: test_name             # 检验项目名称
+      resultValue: result_value       # 检验结果值
+      unit: unit                      # 单位
+      referenceLow: reference_low     # 参考范围下限
+      referenceHigh: reference_high   # 参考范围上限
+      criticalType: critical_type     # 危急值类型（高/低）
+      specimenId: specimen_id         # 标本号
+      departmentCode: department_code # 科室代码
+      departmentName: department_name # 科室名称
+      wardCode: ward_code             # 病区代码
+      wardName: ward_name             # 病区名称
+      bedNo: bed_no                   # 床号
+      issuedAt: issued_at             # LIS发出时间
+      receivedAt: received_at         # 护士站接收时间
+      receivedBy: received_by         # 接收人工号
+      receivedByName: received_by_name # 接收人姓名
+      viewedAt: viewed_at             # 医生查看时间
+      viewedBy: viewed_by             # 查看医生工号
+      viewedByName: viewed_by_name    # 查看医生姓名
+      confirmedAt: confirmed_at       # 医生确认时间
+      confirmedBy: confirmed_by       # 确认医生工号
+      confirmedByName: confirmed_by_name # 确认医生姓名
+      handledAt: handled_at           # 处理时间
+      handledBy: handled_by           # 处理人工号
+      handledByName: handled_by_name  # 处理人姓名
+      closedAt: closed_at             # 关闭时间
+      status: status                  # 状态
+      remark: remark                  # 备注
+
+  # JSON 解析器配置（如果 LIS 导出 JSON 格式）
+  json:
+    # JSON 数据路径，使用 JSONPath 语法
+    # 例如: $.data 表示从根对象的 data 字段获取数组
+    dataPath: "$.data"
+    dateFormat: "YYYY-MM-DD HH:mm:ss"
+    fieldMapping: {}
+
+  # 数据库解析器配置（如果直接连接数据库）
+  db:
+    # 数据库类型: sqlite | mysql | postgresql
+    type: sqlite
+    connection:
+      # SQLite 配置
+      database: critical_values.db
+      # MySQL 配置示例
+      # host: localhost
+      # port: 3306
+      # database: his_db
+      # username: root
+      # password: password
+      # PostgreSQL 配置示例
+      # host: localhost
+      # port: 5432
+      # database: his_db
+      # username: postgres
+      # password: password
+    # 查询 SQL
+    query: "SELECT * FROM critical_values WHERE created_at >= DATE('now', '-7 days')"
+    fieldMapping: {}
+
+# 规则配置
+rules:
+  # 超时规则配置文件路径（可选）
+  # rulesFile: ./config/rules.yaml
+
+  # 默认超时规则
+  # 可根据医院实际情况调整阈值
+  defaultRules:
+    - id: rule-001
+      name: "LIS发出后30分钟未接收"
+      description: "危急值从LIS发出后30分钟内护士站未接收"
+      fromNodeType: ISSUE
+      toNodeType: RECEIVE
+      threshold: 1800000  # 30分钟（毫秒）
+      alertLevel: WARNING
+      enabled: true
+      priority: 1
+      # 可选：限定科室
+      # departments: ["ICU", "急诊科"]
+      # 可选：限定病区
+      # wards: ["ICU-01", "急诊-01"]
+
+    - id: rule-002
+      name: "护士站接收后15分钟医生未查看"
+      description: "危急值护士站接收后15分钟内医生未查看"
+      fromNodeType: RECEIVE
+      toNodeType: VIEW
+      threshold: 900000  # 15分钟（毫秒）
+      alertLevel: WARNING
+      enabled: true
+      priority: 2
+
+    - id: rule-003
+      name: "医生查看后10分钟未确认"
+      description: "医生查看危急值后10分钟内未确认"
+      fromNodeType: VIEW
+      toNodeType: CONFIRM
+      threshold: 600000  # 10分钟（毫秒）
+      alertLevel: ERROR
+      enabled: true
+      priority: 3
+
+    - id: rule-004
+      name: "医生确认后30分钟未处理"
+      description: "医生确认危急值后30分钟内未处理"
+      fromNodeType: CONFIRM
+      toNodeType: HANDLE
+      threshold: 1800000  # 30分钟（毫秒）
+      alertLevel: WARNING
+      enabled: true
+      priority: 4
+
+    - id: rule-005
+      name: "处理后60分钟未关闭"
+      description: "危急值处理后60分钟内未关闭"
+      fromNodeType: HANDLE
+      toNodeType: CLOSE
+      threshold: 3600000  # 60分钟（毫秒）
+      alertLevel: INFO
+      enabled: true
+      priority: 5
+
+# 推送配置
+push:
+  # 是否启用推送
+  enabled: false
+
+  # 企业微信推送配置
+  wechatWork:
+    enabled: false
+    # 企业微信机器人 Webhook 地址
+    # 获取方式：企业微信群 → 群设置 → 群机器人 → 添加机器人
+    webhookUrl: ""
+    # 自定义消息模板（可选）
+    # messageTemplate: |
+
+  # 邮件推送配置
+  email:
+    enabled: false
+    # SMTP 服务器地址
+    host: smtp.example.com
+    # SMTP 端口
+    port: 465
+    # 是否使用 SSL
+    secure: true
+    # SMTP 用户名
+    username: ""
+    # SMTP 密码
+    password: ""
+    # 发件人地址
+    from: "noreply@example.com"
+    # 收件人列表
+    to:
+      - "quality@example.com"
+      - "admin@example.com"
+
+# 可视化配置
+visualizer:
+  # 输出目录
+  outputDir: ./output
+  # 模板目录
+  templateDir: ./templates
+  # 是否启用图表
+  enableCharts: true
+
+# 日志配置
+logging:
+  # 日志级别: debug | info | warn | error
+  level: info
+  # 日志文件路径（可选，不设置则只输出到控制台）
+  # file: ./logs/app.log
+  # 是否输出到控制台
+  console: true
+  # 日志格式: text | json
+  format: text

@@ -1,0 +1,131 @@
+# 推送配置示例
+# 此文件展示推送功能的详细配置选项
+
+# 是否启用推送功能
+enabled: true
+
+# ==================== 企业微信推送配置 ====================
+wechatWork:
+  # 是否启用企业微信推送
+  enabled: false
+
+  # 企业微信机器人 Webhook 地址
+  # 获取方式：
+  # 1. 在企业微信群中点击群设置
+  # 2. 选择「群机器人」→「添加机器人」
+  # 3. 复制 Webhook 地址
+  webhookUrl: "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+
+  # 自定义消息模板（可选）
+  # 使用 {{变量名}} 插入动态内容
+  # 可用变量：
+  # - {{level}}: 预警级别
+  # - {{ruleName}}: 规则名称
+  # - {{patientName}}: 患者姓名
+  # - {{testName}}: 检验项目
+  # - {{resultValue}}: 检验结果
+  # - {{departmentName}}: 科室名称
+  # - {{wardName}}: 病区名称
+  # - {{timeoutDuration}}: 超时时长
+  # - {{issuedAt}}: 发出时间
+  # messageTemplate: |
+  #   **{{level}} 预警**
+  #   > 规则：{{ruleName}}
+  #   > 患者：{{patientName}}
+  #   > 项目：{{testName}} = {{resultValue}}
+  #   > 科室：{{departmentName}} {{wardName}}
+  #   > 超时时长：{{timeoutDuration}}
+
+# ==================== 邮件推送配置 ====================
+email:
+  # 是否启用邮件推送
+  enabled: false
+
+  # SMTP 服务器配置
+  # 常见邮箱 SMTP 设置：
+  # QQ邮箱: smtp.qq.com, 465/587
+  # 163邮箱: smtp.163.com, 465/25
+  # 阿里企业邮箱: smtp.qiye.aliyun.com, 465
+  # 腾讯企业邮箱: smtp.exmail.qq.com, 465
+
+  # SMTP 服务器地址
+  host: smtp.example.com
+
+  # SMTP 端口
+  # 465: SSL 加密
+  # 587: TLS 加密
+  # 25: 无加密（不推荐）
+  port: 465
+
+  # 是否使用 SSL/TLS 加密
+  secure: true
+
+  # SMTP 认证用户名
+  # 通常是邮箱地址
+  username: "noreply@example.com"
+
+  # SMTP 认证密码
+  # 部分邮箱需要使用授权码而非登录密码
+  # QQ邮箱: 使用授权码
+  # 163邮箱: 使用授权码
+  # 企业邮箱: 使用登录密码
+  password: "your_password_or_auth_code"
+
+  # 发件人地址
+  # 通常与 username 相同
+  from: "noreply@example.com"
+
+  # 发件人显示名称（可选）
+  fromName: "危急值追踪系统"
+
+  # 收件人列表
+  # 可以配置多个收件人
+  to:
+    - "quality@example.com"
+    - "admin@example.com"
+
+  # 抄送列表（可选）
+  # cc:
+  #   - "director@example.com"
+
+  # 密送列表（可选）
+  # bcc:
+  #   - "audit@example.com"
+
+  # 邮件主题模板（可选）
+  # 使用 {{变量名}} 插入动态内容
+  # subjectTemplate: "【危急值预警】{{patientName}} - {{testName}}"
+
+# ==================== 推送策略配置 ====================
+# 以下配置控制推送行为
+
+# 推送渠道优先级
+# 按预警级别选择推送渠道
+# channels:
+#   INFO:
+#     - email
+#   WARNING:
+#     - wechatWork
+#     - email
+#   ERROR:
+#     - wechatWork
+#     - email
+#   CRITICAL:
+#     - wechatWork
+#     - email
+
+# 推送去重时间窗口（分钟）
+# 同一预警在指定时间内不重复推送
+# dedupWindow: 5
+
+# 推送汇总配置
+# 将多个预警合并为一条消息发送
+# summary:
+#   enabled: true
+#   interval: 10  # 汇总间隔（分钟）
+#   maxCount: 20  # 单次汇总最大预警数
+
+# 推送重试配置
+# retry:
+#   maxRetries: 3     # 最大重试次数
+#   retryDelay: 1000  # 重试间隔（毫秒）

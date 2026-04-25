@@ -1,0 +1,112 @@
+# Docker Compose 配置文件
+# 检验危急值流转时间轴追踪器
+
+version: '3.8'
+
+services:
+  # 主应用服务
+  critical-value-tracker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    image: critical-value-tracker:latest
+    container_name: cvt-tracker
+    restart: unless-stopped
+
+    # 环境变量
+    environment:
+      - NODE_ENV=production
+      - CVT_LOG_LEVEL=${CVT_LOG_LEVEL:-info}
+      - CVT_LOG_FILE=/app/logs/app.log
+      - CVT_OUTPUT_DIR=/app/output
+      - CVT_PUSH_ENABLED=${CVT_PUSH_ENABLED:-false}
+      - CVT_WECHAT_WEBHOOK=${CVT_WECHAT_WEBHOOK:-}
+      - CVT_EMAIL_HOST=${CVT_EMAIL_HOST:-}
+      - CVT_EMAIL_PORT=${CVT_EMAIL_PORT:-587}
+      - CVT_EMAIL_USER=${CVT_EMAIL_USER:-}
+      - CVT_EMAIL_PASS=${CVT_EMAIL_PASS:-}
+      - CVT_EMAIL_FROM=${CVT_EMAIL_FROM:-}
+      - CVT_EMAIL_TO=${CVT_EMAIL_TO:-}
+
+    # 数据卷挂载
+    volumes:
+      # 数据目录：存放 LIS 日志文件
+      - ./data:/app/data:ro
+      # 输出目录：存放生成的报告
+      - ./output:/app/output
+      # 日志目录
+      - ./logs:/app/logs
+      # 配置目录（可选，用于自定义配置）
+      - ./config:/app/config:ro
+
+    # 命令示例
+    # command: ["monitor", "/app/data", "-i", "60", "--push"]
+
+  # 监控服务示例
+  cvt-monitor:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    image: critical-value-tracker:latest
+    container_name: cvt-monitor
+    restart: unless-stopped
+
+    environment:
+      - NODE_ENV=production
+      - CVT_LOG_LEVEL=info
+      - CVT_LOG_FILE=/app/logs/monitor.log
+      - CVT_PUSH_ENABLED=true
+      - CVT_WECHAT_WEBHOOK=${CVT_WECHAT_WEBHOOK}
+
+    volumes:
+      - ./data:/app/data:ro
+      - ./output:/app/output
+      - ./logs:/app/logs
+      - ./config:/app/config:ro
+
+    # 监控模式：每 60 秒扫描一次数据目录
+    command: ["monitor", "/app/data", "-i", "60", "--pattern", "*.csv", "--push"]
+
+    profiles:
+      - monitor
+
+  # 定时报表服务示例
+  cvt-report:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    image: critical-value-tracker:latest
+    container_name: cvt-report
+    restart: "no"
+
+    environment:
+      - NODE_ENV=production
+      - CVT_LOG_LEVEL=info
+      - CVT_OUTPUT_DIR=/app/output
+
+    volumes:
+      - ./data:/app/data:ro
+      - ./output:/app/output
+      - ./logs:/app/logs
+      - ./config:/app/config:ro
+
+    # 生成日报表
+    command: ["report", "/app/data/parsed-records.json", "-o", "/app/output/reports", "-t", "daily", "--format", "html"]
+
+    profiles:
+      - report
+
+# 数据卷定义
+volumes:
+  output:
+    driver: local
+  logs:
+    driver: local
+
+# 网络定义
+networks:
+  default:
+    name: cvt-network

@@ -1,0 +1,144 @@
+# 超时规则配置示例
+# 此文件展示超时检测规则的详细配置选项
+
+# 超时规则列表
+# 每条规则定义一个超时检测条件
+rules:
+  # ==================== 规则 1: LIS发出后未接收 ====================
+  - id: rule-001
+    # 规则名称
+    name: "LIS发出后30分钟未接收"
+
+    # 规则描述
+    description: "危急值从LIS发出后30分钟内护士站未接收"
+
+    # 起始节点类型
+    # ISSUE: LIS发出
+    # RECEIVE: 护士站接收
+    # VIEW: 医生查看
+    # CONFIRM: 医生确认
+    # HANDLE: 已处理
+    # CLOSE: 已关闭
+    fromNodeType: ISSUE
+
+    # 结束节点类型
+    toNodeType: RECEIVE
+
+    # 超时阈值（毫秒）
+    # 30分钟 = 30 * 60 * 1000 = 1800000
+    threshold: 1800000
+
+    # 预警级别
+    # INFO: 提示信息
+    # WARNING: 警告
+    # ERROR: 错误
+    # CRITICAL: 严重
+    alertLevel: WARNING
+
+    # 是否启用
+    enabled: true
+
+    # 优先级（数字越小优先级越高）
+    priority: 1
+
+    # 可选：限定科室（不设置则适用于所有科室）
+    # departments:
+    #   - ICU
+    #   - 急诊科
+    #   - 心内科
+
+    # 可选：限定病区（不设置则适用于所有病区）
+    # wards:
+    #   - ICU-01
+    #   - ICU-02
+
+    # 可选：限定检验项目（不设置则适用于所有项目）
+    # testCodes:
+    #   - K      # 钾
+    #   - NA     # 钠
+    #   - GLU    # 血糖
+    #   - TNI    # 肌钙蛋白
+
+  # ==================== 规则 2: 接收后医生未查看 ====================
+  - id: rule-002
+    name: "护士站接收后15分钟医生未查看"
+    description: "危急值护士站接收后15分钟内医生未查看"
+    fromNodeType: RECEIVE
+    toNodeType: VIEW
+    threshold: 900000  # 15分钟
+    alertLevel: WARNING
+    enabled: true
+    priority: 2
+
+  # ==================== 规则 3: 查看后未确认 ====================
+  - id: rule-003
+    name: "医生查看后10分钟未确认"
+    description: "医生查看危急值后10分钟内未确认"
+    fromNodeType: VIEW
+    toNodeType: CONFIRM
+    threshold: 600000  # 10分钟
+    alertLevel: ERROR
+    enabled: true
+    priority: 3
+
+  # ==================== 规则 4: 确认后未处理 ====================
+  - id: rule-004
+    name: "医生确认后30分钟未处理"
+    description: "医生确认危急值后30分钟内未处理"
+    fromNodeType: CONFIRM
+    toNodeType: HANDLE
+    threshold: 1800000  # 30分钟
+    alertLevel: WARNING
+    enabled: true
+    priority: 4
+
+  # ==================== 规则 5: 处理后未关闭 ====================
+  - id: rule-005
+    name: "处理后60分钟未关闭"
+    description: "危急值处理后60分钟内未关闭"
+    fromNodeType: HANDLE
+    toNodeType: CLOSE
+    threshold: 3600000  # 60分钟
+    alertLevel: INFO
+    enabled: true
+    priority: 5
+
+  # ==================== 自定义规则示例 ====================
+  # ICU 科室更严格的规则
+  - id: rule-006
+    name: "ICU危急值发出后15分钟未接收"
+    description: "ICU科室危急值从LIS发出后15分钟内护士站未接收"
+    fromNodeType: ISSUE
+    toNodeType: RECEIVE
+    threshold: 900000  # 15分钟
+    alertLevel: ERROR
+    enabled: true
+    priority: 1
+    departments:
+      - ICU
+
+  # 急诊科更严格的规则
+  - id: rule-007
+    name: "急诊科危急值接收后10分钟医生未查看"
+    description: "急诊科危急值护士站接收后10分钟内医生未查看"
+    fromNodeType: RECEIVE
+    toNodeType: VIEW
+    threshold: 600000  # 10分钟
+    alertLevel: ERROR
+    enabled: true
+    priority: 2
+    departments:
+      - 急诊科
+
+  # 特定检验项目（如血钾）更严格
+  - id: rule-008
+    name: "血钾危急值查看后5分钟未确认"
+    description: "血钾危急值医生查看后5分钟内未确认"
+    fromNodeType: VIEW
+    toNodeType: CONFIRM
+    threshold: 300000  # 5分钟
+    alertLevel: CRITICAL
+    enabled: true
+    priority: 1
+    testCodes:
+      - K      # 钾

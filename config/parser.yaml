@@ -1,0 +1,158 @@
+# 解析器配置示例
+# 此文件展示解析器的详细配置选项
+
+# 默认解析器类型
+# csv: 解析 CSV 格式文件
+# json: 解析 JSON 格式文件
+# db: 从数据库读取
+defaultType: csv
+
+# ==================== CSV 解析器配置 ====================
+csv:
+  # CSV 分隔符
+  # 常见值: , (逗号) | ; (分号) | \t (制表符)
+  delimiter: ","
+
+  # 是否有表头行
+  # true: 第一行为表头，从第二行开始读取数据
+  # false: 无表头，从第一行开始读取数据
+  hasHeader: true
+
+  # 文件编码
+  # 常见值: utf-8 | gbk | gb2312
+  encoding: utf-8
+
+  # 日期格式
+  # 支持常见日期格式:
+  # YYYY-MM-DD HH:mm:ss
+  # YYYY/MM/DD HH:mm:ss
+  # YYYY-MM-DDTHH:mm:ss
+  # YYYYMMDDHHmmss
+  dateFormat: "YYYY-MM-DD HH:mm:ss"
+
+  # 字段映射
+  # 将 CSV 列名映射到系统内部字段名
+  # 格式: 系统字段名: CSV列名
+  fieldMapping:
+    # 必填字段
+    id: id                          # 危急值记录ID
+    patientId: patient_id           # 患者ID/住院号
+    patientName: patient_name       # 患者姓名
+    testCode: test_code             # 检验项目代码
+    testName: test_name             # 检验项目名称
+    resultValue: result_value       # 检验结果值
+    criticalType: critical_type     # 危急值类型（高/低）
+    issuedAt: issued_at             # LIS发出时间
+
+    # 可选字段
+    unit: unit                      # 单位
+    referenceLow: reference_low     # 参考范围下限
+    referenceHigh: reference_high   # 参考范围上限
+    specimenId: specimen_id         # 标本号
+    departmentCode: department_code # 科室代码
+    departmentName: department_name # 科室名称
+    wardCode: ward_code             # 病区代码
+    wardName: ward_name             # 病区名称
+    bedNo: bed_no                   # 床号
+    receivedAt: received_at         # 护士站接收时间
+    receivedBy: received_by         # 接收人工号
+    receivedByName: received_by_name # 接收人姓名
+    viewedAt: viewed_at             # 医生查看时间
+    viewedBy: viewed_by             # 查看医生工号
+    viewedByName: viewed_by_name    # 查看医生姓名
+    confirmedAt: confirmed_at       # 医生确认时间
+    confirmedBy: confirmed_by       # 确认医生工号
+    confirmedByName: confirmed_by_name # 确认医生姓名
+    handledAt: handled_at           # 处理时间
+    handledBy: handled_by           # 处理人工号
+    handledByName: handled_by_name  # 处理人姓名
+    closedAt: closed_at             # 关闭时间
+    status: status                  # 状态
+    remark: remark                  # 备注
+
+# ==================== JSON 解析器配置 ====================
+json:
+  # JSON 数据路径
+  # 使用 JSONPath 语法指定数据数组位置
+  # 示例:
+  # $.data          - 根对象的 data 字段
+  # $.records       - 根对象的 records 字段
+  # $.result.list   - 嵌套路径
+  # $               - 根对象本身就是数组
+  dataPath: "$.data"
+
+  # 日期格式
+  dateFormat: "YYYY-MM-DD HH:mm:ss"
+
+  # 字段映射（与 CSV 相同）
+  fieldMapping:
+    id: id
+    patientId: patient_id
+    patientName: patient_name
+    testCode: test_code
+    testName: test_name
+    resultValue: result_value
+    criticalType: critical_type
+    issuedAt: issued_at
+    # ... 其他字段
+
+# ==================== 数据库解析器配置 ====================
+db:
+  # 数据库类型
+  # sqlite: SQLite 数据库
+  # mysql: MySQL 数据库
+  # postgresql: PostgreSQL 数据库
+  type: sqlite
+
+  # 数据库连接配置
+  connection:
+    # SQLite 配置
+    database: ./data/critical_values.db
+
+    # MySQL 配置（示例）
+    # host: localhost
+    # port: 3306
+    # database: his_db
+    # username: his_user
+    # password: his_password
+
+    # PostgreSQL 配置（示例）
+    # host: localhost
+    # port: 5432
+    # database: his_db
+    # username: his_user
+    # password: his_password
+
+  # 查询 SQL
+  # 可以使用复杂查询，如 JOIN、WHERE 条件等
+  query: >
+    SELECT
+      cv.id,
+      cv.patient_id,
+      cv.patient_name,
+      cv.test_code,
+      cv.test_name,
+      cv.result_value,
+      cv.critical_type,
+      cv.issued_at,
+      cv.received_at,
+      cv.viewed_at,
+      cv.confirmed_at,
+      cv.handled_at,
+      cv.closed_at,
+      cv.status,
+      d.department_code,
+      d.department_name,
+      w.ward_code,
+      w.ward_name
+    FROM critical_values cv
+    LEFT JOIN departments d ON cv.department_id = d.id
+    LEFT JOIN wards w ON cv.ward_id = w.id
+    WHERE cv.issued_at >= DATE('now', '-7 days')
+    ORDER BY cv.issued_at DESC
+
+  # 字段映射（与 CSV 相同）
+  fieldMapping:
+    id: id
+    patientId: patient_id
+    # ... 其他字段

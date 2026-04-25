@@ -1,0 +1,62 @@
+{
+  "name": "critical-value-tracker",
+  "version": "1.0.0",
+  "description": "检验危急值流转时间轴追踪器 - 自动追踪危急值从LIS发出到临床确认的全流程",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "cvt": "./dist/cli/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "ts-node src/index.ts",
+    "parse": "ts-node src/cli/index.ts parse",
+    "analyze": "ts-node src/cli/index.ts analyze",
+    "monitor": "ts-node src/cli/index.ts monitor",
+    "report": "ts-node src/cli/index.ts report",
+    "visualize": "ts-node src/cli/index.ts visualize",
+    "test": "jest",
+    "test:coverage": "jest --coverage",
+    "lint": "eslint src/**/*.ts",
+    "lint:fix": "eslint src/**/*.ts --fix",
+    "format": "prettier --write src/**/*.ts",
+    "clean": "rimraf dist/"
+  },
+  "keywords": [
+    "critical-value",
+    "lis",
+    "hospital",
+    "healthcare",
+    "timeline",
+    "quality-control"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "commander": "^12.0.0",
+    "csv-parse": "^5.5.3",
+    "dayjs": "^1.11.10",
+    "js-yaml": "^4.1.0",
+    "nodemailer": "^6.9.12",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.5.12",
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^20.11.24",
+    "@types/nodemailer": "^6.4.14",
+    "@typescript-eslint/eslint-plugin": "^7.1.0",
+    "@typescript-eslint/parser": "^7.1.0",
+    "eslint": "^8.57.0",
+    "jest": "^29.7.0",
+    "prettier": "^3.2.5",
+    "rimraf": "^5.0.5",
+    "ts-jest": "^29.1.2",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.3.3"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

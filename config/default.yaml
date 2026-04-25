@@ -1,0 +1,136 @@
+# 检验危急值流转时间轴追踪器 - 默认配置
+# 此文件包含所有配置项的默认值
+
+# 应用信息
+appName: critical-value-tracker
+version: 1.0.0
+
+# 解析器配置
+parser:
+  # 默认解析器类型: csv | json | db
+  defaultType: csv
+
+  # CSV 解析器配置
+  csv:
+    delimiter: ","
+    hasHeader: true
+    encoding: utf-8
+    dateFormat: "YYYY-MM-DD HH:mm:ss"
+    # 字段映射：将 CSV 列名映射到系统字段
+    fieldMapping:
+      id: id
+      patientId: patient_id
+      patientName: patient_name
+      testCode: test_code
+      testName: test_name
+      resultValue: result_value
+      unit: unit
+      referenceLow: reference_low
+      referenceHigh: reference_high
+      criticalType: critical_type
+      specimenId: specimen_id
+      departmentCode: department_code
+      departmentName: department_name
+      wardCode: ward_code
+      wardName: ward_name
+      bedNo: bed_no
+      issuedAt: issued_at
+      receivedAt: received_at
+      receivedBy: received_by
+      receivedByName: received_by_name
+      viewedAt: viewed_at
+      viewedBy: viewed_by
+      viewedByName: viewed_by_name
+      confirmedAt: confirmed_at
+      confirmedBy: confirmed_by
+      confirmedByName: confirmed_by_name
+      handledAt: handled_at
+      handledBy: handled_by
+      handledByName: handled_by_name
+      closedAt: closed_at
+      status: status
+      remark: remark
+
+  # JSON 解析器配置
+  json:
+    dataPath: "$.data"
+    dateFormat: "YYYY-MM-DD HH:mm:ss"
+    fieldMapping: {}
+
+  # 数据库解析器配置
+  db:
+    type: sqlite
+    connection:
+      database: critical_values.db
+    query: "SELECT * FROM critical_values"
+    fieldMapping: {}
+
+# 规则配置
+rules:
+  # 默认超时规则
+  defaultRules:
+    - id: rule-001
+      name: "LIS发出后30分钟未接收"
+      description: "危急值从LIS发出后30分钟内护士站未接收"
+      fromNodeType: ISSUE
+      toNodeType: RECEIVE
+      threshold: 1800000  # 30分钟（毫秒）
+      alertLevel: WARNING
+      enabled: true
+      priority: 1
+
+    - id: rule-002
+      name: "护士站接收后15分钟医生未查看"
+      description: "危急值护士站接收后15分钟内医生未查看"
+      fromNodeType: RECEIVE
+      toNodeType: VIEW
+      threshold: 900000  # 15分钟（毫秒）
+      alertLevel: WARNING
+      enabled: true
+      priority: 2
+
+    - id: rule-003
+      name: "医生查看后10分钟未确认"
+      description: "医生查看危急值后10分钟内未确认"
+      fromNodeType: VIEW
+      toNodeType: CONFIRM
+      threshold: 600000  # 10分钟（毫秒）
+      alertLevel: ERROR
+      enabled: true
+      priority: 3
+
+    - id: rule-004
+      name: "医生确认后30分钟未处理"
+      description: "医生确认危急值后30分钟内未处理"
+      fromNodeType: CONFIRM
+      toNodeType: HANDLE
+      threshold: 1800000  # 30分钟（毫秒）
+      alertLevel: WARNING
+      enabled: true
+      priority: 4
+
+    - id: rule-005
+      name: "处理后60分钟未关闭"
+      description: "危急值处理后60分钟内未关闭"
+      fromNodeType: HANDLE
+      toNodeType: CLOSE
+      threshold: 3600000  # 60分钟（毫秒）
+      alertLevel: INFO
+      enabled: true
+      priority: 5
+
+# 推送配置
+push:
+  enabled: false
+
+# 可视化配置
+visualizer:
+  outputDir: ./output
+  templateDir: ./templates
+  enableCharts: true
+
+# 日志配置
+logging:
+  level: info  # debug | info | warn | error
+  console: true
+  format: text  # text | json
